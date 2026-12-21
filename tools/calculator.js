@@ -150,6 +150,13 @@
   var currentPreset = "atri_mid";
   var lastPreset = "atri_mid";
   var syncingUrl = false;
+  var STORAGE_KEY = "havemeyer-regulation-verdict-scenario-v1";
+  var PUBLIC_CALC_URL =
+    "https://mhavemeyer.github.io/havemeyer-insurance/tools/regulation-verdict-calculator.html";
+
+  function isDesktopApp() {
+    return window.HAVEMEYER_DESKTOP === true || window.location.protocol === "file:";
+  }
 
   function num(raw, fallback, min) {
     if (min === undefined) min = 0;
@@ -655,13 +662,46 @@
   }
 
   function shareUrl(state) {
+    var query = paramsFromState(state).toString();
+    if (isDesktopApp()) return PUBLIC_CALC_URL + "?" + query;
     var url = new URL(window.location.href);
-    url.search = paramsFromState(state).toString();
+    url.search = query;
     url.hash = "";
     return url.toString();
   }
 
+  function saveLocal(state) {
+    try {
+      window.localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({
+          preset: currentPreset,
+          lastPreset: lastPreset,
+          state: state
+        })
+      );
+    } catch (err) {
+      /* Private browsing can block storage. The calculator still runs. */
+    }
+  }
+
+  function loadLocal() {
+    try {
+      var raw = window.localStorage.getItem(STORAGE_KEY);
+      if (!raw) return null;
+      var data = JSON.parse(raw);
+      if (!data || !data.state) return null;
+      currentPreset = data.preset || "custom";
+      lastPreset = PRESETS[data.lastPreset] ? data.lastPreset : "atri_mid";
+      return data.state;
+    } catch (err) {
+      return null;
+    }
+  }
+
   function writeUrl(state) {
+    saveLocal(state);
+    if (isDesktopApp()) return;
     if (!window.history || !window.history.replaceState) return;
     syncingUrl = true;
     var next = shareUrl(state);
@@ -745,7 +785,9 @@
     function done(ok) {
       if (status) {
         status.textContent = ok
-          ? "Shareable link copied."
+          ? isDesktopApp()
+            ? "Shareable link copied. It opens this scenario in the online calculator."
+            : "Shareable link copied."
           : "Copy this link: " + url;
       }
     }
@@ -823,6 +865,27 @@
       });
     }
 
+    var installBtn = document.getElementById("btn-install");
+    var deferredInstall = null;
+    window.addEventListener("beforeinstallprompt", function (event) {
+      event.preventDefault();
+      deferredInstall = event;
+      if (installBtn) installBtn.hidden = false;
+    });
+    if (installBtn) {
+      installBtn.addEventListener("click", function () {
+        if (!deferredInstall) return;
+        deferredInstall.prompt();
+        deferredInstall.userChoice.then(function () {
+          deferredInstall = null;
+          installBtn.hidden = true;
+        });
+      });
+    }
+    if ("serviceWorker" in navigator && !isDesktopApp() && window.location.protocol !== "file:") {
+      navigator.serviceWorker.register("sw.js").catch(function () {});
+    }
+
     window.addEventListener("popstate", function () {
       if (syncingUrl) return;
       var fromUrl = stateFromUrl();
@@ -838,10 +901,16 @@
 
   function init() {
     var fromUrl = stateFromUrl();
+    var fromSaved = null;
     if (fromUrl) writeForm(fromUrl);
-    else writeForm(clonePreset("atri_mid"));
+    else {
+      fromSaved = loadLocal();
+      if (fromSaved) writeForm(fromSaved);
+      else writeForm(clonePreset("atri_mid"));
+    }
     bind();
     refresh(!!fromUrl);
+    if (fromSaved) saveLocal(readForm());
   }
 
   if (document.readyState === "loading") {

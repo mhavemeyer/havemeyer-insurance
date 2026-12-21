@@ -11,6 +11,7 @@
 <link rel="canonical" href="https://mhavemeyer.github.io/havemeyer-insurance/tools/regulation-verdict-calculator.html">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Michael Havemeyer">
 <meta property="og:title" content="Trucking Regulation &amp; Plaintiff Award Impact Calculator | Michael Havemeyer">
@@ -57,7 +58,10 @@
       <button class="btn" type="button" id="btn-share">Copy shareable link</button>
       <button class="btn btn-quiet" type="button" id="btn-print">Print / Save PDF</button>
       <button class="btn btn-quiet" type="button" id="btn-reset">Reset</button>
+      <button class="btn btn-quiet web-only" type="button" id="btn-install" hidden>Install on this computer</button>
+      <a class="btn btn-quiet web-only" id="btn-download" href="../desktop/Havemeyer-Regulation-Verdict-Calculator.html" download="Havemeyer-Regulation-Verdict-Calculator.html">Download desktop copy</a>
     </div>
+    <p class="desktop-only">This copy stays on your computer and works with no internet connection. The last scenario you enter is saved in this browser. A shareable link opens the same scenario on the website.</p>
     <p class="calc-status no-print" id="share-status" role="status" aria-live="polite"></p>
   </div>
 </section>

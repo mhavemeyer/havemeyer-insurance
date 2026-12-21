@@ -60,6 +60,11 @@
 .method-list li{margin-bottom:.45rem}
 .print-only{display:none}
 .nav a.nav-calc{display:inline!important}
+[hidden]{display:none!important}
+.desktop-only{display:none}
+body.desktop-app .desktop-only{display:block}
+body.desktop-app .web-only{display:none!important}
+a.btn{cursor:pointer}
 @media(max-width:819px){
   .nav{flex-wrap:wrap}
   nav{gap:.55rem}
