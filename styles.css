@@ -71,6 +71,12 @@ nav a:not(.btn){display:none}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}}
 /* v2: thought-leadership layout */
 .nav-link-plain{display:inline!important;border:1px solid rgba(255,255,255,.45);border-radius:999px;padding:.35rem .9rem;white-space:nowrap;color:#fff!important}
+nav a.nav-calc{display:inline!important}
+@media(max-width:819px){
+  .nav{flex-wrap:wrap;align-items:flex-start}
+  .brand{width:100%}
+  nav{width:100%;justify-content:flex-start;flex-wrap:wrap;gap:.55rem}
+}
 .btn-ghost.light{border-color:rgba(255,255,255,.55)}
 .insight{display:flex;flex-direction:column;gap:.5rem}
 .insight h3{font-size:1.2rem;margin:0}

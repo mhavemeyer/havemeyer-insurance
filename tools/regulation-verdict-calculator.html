@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trucking Regulation &amp; Plaintiff Award Impact Calculator | Michael Havemeyer</title>
+<meta name="description" content="A client-side calculator from Michael Havemeyer that models trucking emissions and compliance cost, insurance inflation, verdict leverage, and U.S. household pass-through without double-counting.">
+<meta name="author" content="Michael Havemeyer">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#0f2a44">
+<link rel="canonical" href="https://mhavemeyer.github.io/havemeyer-insurance/tools/regulation-verdict-calculator.html">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Michael Havemeyer">
+<meta property="og:title" content="Trucking Regulation &amp; Plaintiff Award Impact Calculator | Michael Havemeyer">
+<meta property="og:description" content="Model fleet emissions and compliance cost, insurance inflation, uninsured verdict leverage, and U.S. household pass-through. Share a pre-filled scenario link.">
+<meta property="og:url" content="https://mhavemeyer.github.io/havemeyer-insurance/tools/regulation-verdict-calculator.html">
+<meta property="og:image" content="https://mhavemeyer.github.io/havemeyer-insurance/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Trucking Regulation &amp; Plaintiff Award Impact Calculator | Michael Havemeyer">
+<meta name="twitter:description" content="Model fleet emissions and compliance cost, insurance inflation, uninsured verdict leverage, and U.S. household pass-through. Share a pre-filled scenario link.">
+<meta name="twitter:image" content="https://mhavemeyer.github.io/havemeyer-insurance/og.png">
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="calculator.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"Trucking Regulation & Plaintiff Award Impact Calculator","url":"https://mhavemeyer.github.io/havemeyer-insurance/tools/regulation-verdict-calculator.html","applicationCategory":"BusinessApplication","operatingSystem":"Any","author":{"@type":"Person","name":"Michael Havemeyer","url":"https://mhavemeyer.github.io/havemeyer-insurance/"},"description":"Interactive calculator for trucking regulation costs, plaintiff-award leverage, and U.S. household pass-through."}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap nav">
+    <a class="brand" href="../" aria-label="Michael Havemeyer, home">
+      <img src="../favicon.svg" alt="" width="32" height="32">
+      <span>Michael Havemeyer, TRS, TCS<small>Fleet risk, insurance &amp; credit</small></span>
+    </a>
+    <nav aria-label="Main">
+      <a href="../#research">Research</a>
+      <a href="../#insights">Insights</a>
+      <a class="nav-calc" href="regulation-verdict-calculator.html" aria-current="page">Calculator</a>
+      <a href="../#about">About</a>
+      <a class="nav-link-plain" href="../#contact">Request a meeting</a>
+    </nav>
+  </div>
+</header>
+
+<section class="calc-hero">
+  <div class="wrap">
+    <p class="kicker">Research tool &middot; December 2026</p>
+    <h1>Trucking Regulation &amp; Plaintiff Award Impact Calculator</h1>
+    <p class="meta">By Michael Havemeyer, TRS, TCS &middot; Bottom-up fleet math, sourced benchmarks, and household pass-through without double-counting</p>
+    <p class="lead">I built this calculator so a fleet owner, CFO, or risk manager can put a number on two costs that keep showing up in the same conversation: emissions and compliance rules, and the insurance and verdict pressure in commercial auto. Enter your own trucks, miles, and margin. The charts and tables update as you type.</p>
+    <div class="calc-actions no-print">
+      <button class="btn" type="button" id="btn-share">Copy shareable link</button>
+      <button class="btn btn-quiet" type="button" id="btn-print">Print / Save PDF</button>
+      <button class="btn btn-quiet" type="button" id="btn-reset">Reset</button>
+    </div>
+    <p class="calc-status no-print" id="share-status" role="status" aria-live="polite"></p>
+  </div>
+</section>
+
+<main id="main" class="calc-page">
+  <div class="wrap">
+    <div class="print-only">
+      <p><strong>Michael Havemeyer, TRS, TCS</strong> &middot; Trucking Regulation &amp; Plaintiff Award Impact Calculator</p>
+      <p>Scenario: <span id="print-preset">ATRI 2026 Mid (25 trucks)</span></p>
+      <p id="print-profile">25 trucks · 85,991 mi/truck · 4.0% net margin · 7.43 mpg</p>
+      <p>Combined annual fleet burden: <span id="print-combined">$0</span></p>
+      <p>Regulation: <span id="print-reg"></span> &middot; Insurance and retained risk: <span id="print-risk"></span></p>
+      <p>Household view: <span id="print-hh"></span></p>
+    </div>
+
+    <form id="calc-form" class="calc-section" novalidate>
+      <p class="kicker">Fleet profile</p>
+      <h2>Scenario presets and operating figures</h2>
+      <p class="calc-caption">Start from a sourced benchmark, then replace any figure with the fleet’s own numbers. Active scenario: <strong id="active-preset-label">ATRI 2026 Mid (25 trucks)</strong>.</p>
+      <div class="preset-row no-print" role="group" aria-label="Scenario presets">
+        <button class="preset-btn is-active" type="button" data-preset="atri_mid" aria-pressed="true">ATRI 2026 Mid (25 trucks)</button>
+        <button class="preset-btn" type="button" data-preset="mid_fleet" aria-pressed="false">Mid-Size Fleet (50 trucks)</button>
+        <button class="preset-btn" type="button" data-preset="owner_op" aria-pressed="false">Owner-Operator (1 truck)</button>
+        <button class="preset-btn" type="button" data-preset="stress" aria-pressed="false">High-Stress / Heavy Reg</button>
+      </div>
+      <div class="calc-grid cols-4">
+        <div class="calc-field">
+          <label for="in-trucks">Power units (trucks)</label>
+          <input id="in-trucks" name="trucks" type="number" min="1" step="1" inputmode="numeric" value="25">
+        </div>
+        <div class="calc-field">
+          <label for="in-miles">Annual miles / truck</label>
+          <input id="in-miles" name="miles" type="number" min="1000" step="1" inputmode="decimal" value="85991">
+        </div>
+        <div class="calc-field">
+          <label for="in-margin">Fleet net margin (%)</label>
+          <input id="in-margin" name="margin" type="number" min="0.1" step="0.1" inputmode="decimal" value="4.0">
+        </div>
+        <div class="calc-field">
+          <label for="in-mpg">Avg fuel economy (MPG)</label>
+          <input id="in-mpg" name="mpg" type="number" min="2" step="0.01" inputmode="decimal" value="7.43">
+        </div>
+      </div>
+    </form>
+
+    <section class="calc-section" aria-labelledby="summary-heading">
+      <p class="kicker">Combined view</p>
+      <h2 id="summary-heading">Combined economic impact summary</h2>
+      <p class="calc-caption" id="summary-caption">Modeled for 25 trucks running 85,991 mi/yr at a 4.0% net margin.</p>
+      <p id="summary-lead">At 4.0% net margin, every $1 absorbed in emissions compliance, insurance inflation, or retained losses requires <strong>$25.00</strong> in new freight revenue just to break even.</p>
+      <div class="calc-metrics" aria-live="polite">
+        <div class="calc-metric">
+          <strong id="metric-combined">$0</strong>
+          <span>Combined annual fleet burden</span>
+          <em id="metric-combined-detail"></em>
+        </div>
+        <div class="calc-metric warn">
+          <strong id="metric-revenue">$0</strong>
+          <span>Freight revenue to offset</span>
+          <em id="metric-revenue-detail"></em>
+        </div>
+        <div class="calc-metric">
+          <strong id="metric-reg">0.0¢/mi</strong>
+          <span>Emissions and regulation cost</span>
+          <em id="metric-reg-detail"></em>
+        </div>
+        <div class="calc-metric danger">
+          <strong id="metric-verdict">$0</strong>
+          <span id="metric-verdict-label">Revenue to recover verdict</span>
+          <em id="metric-verdict-detail"></em>
+        </div>
+      </div>
+    </section>
+
+    <section class="calc-section" aria-labelledby="model1-heading">
+      <p class="kicker">Model 1</p>
+      <h2 id="model1-heading">Trucking regulation: emissions and compliance</h2>
+      <p class="calc-caption">Amortized equipment hike, with a 4-year / 7% financing factor, plus DEF fluid, expected aftertreatment repairs, downtime, and compliance admin. Event frequency is a placeholder until a fleet substitutes its own maintenance records.</p>
+      <div class="calc-grid cols-4">
+        <div class="calc-field">
+          <label for="in-hike">New truck emissions hike ($)</label>
+          <input id="in-hike" form="calc-form" type="number" min="0" step="100" inputmode="decimal" value="10000">
+        </div>
+        <div class="calc-field">
+          <label for="in-life">Useful life miles / truck</label>
+          <input id="in-life" form="calc-form" type="number" min="50000" step="1" inputmode="numeric" value="633772">
+        </div>
+        <div class="calc-field">
+          <label for="in-def">DEF dosing (% of diesel)</label>
+          <input id="in-def" form="calc-form" type="number" min="0" step="0.1" inputmode="decimal" value="3.0">
+        </div>
+        <div class="calc-field">
+          <label for="in-defp">DEF price ($ / gallon)</label>
+          <input id="in-defp" form="calc-form" type="number" min="0" step="0.01" inputmode="decimal" value="2.80">
+        </div>
+      </div>
+      <div class="calc-grid cols-4">
+        <div class="calc-field">
+          <label for="in-repair">Major aftertreatment repair ($)</label>
+          <input id="in-repair" form="calc-form" type="number" min="0" step="100" inputmode="decimal" value="5000">
+        </div>
+        <div class="calc-field">
+          <label for="in-events">Repair events / truck / yr</label>
+          <input id="in-events" form="calc-form" type="number" min="0" step="0.01" inputmode="decimal" value="0.25">
+        </div>
+        <div class="calc-field">
+          <label for="in-days">Downtime days / event</label>
+          <input id="in-days" form="calc-form" type="number" min="0" step="0.1" inputmode="decimal" value="2.0">
+        </div>
+        <div class="calc-field">
+          <label for="in-lost">Daily lost contribution margin ($/day)</label>
+          <input id="in-lost" form="calc-form" type="number" min="0" step="10" inputmode="decimal" value="750">
+        </div>
+      </div>
+      <div class="calc-grid cols-2">
+        <div class="calc-field">
+          <label for="in-admin">Compliance admin (ELD, CARB, testing $/truck/yr)</label>
+          <input id="in-admin" form="calc-form" type="number" min="0" step="10" inputmode="decimal" value="450">
+        </div>
+        <div class="calc-toggle">
+          <input id="in-epa" form="calc-form" type="checkbox">
+          <label for="in-epa">Apply EPA Dec. 18, 2026 revision savings (up to −$6,000/truck)</label>
+        </div>
+      </div>
+
+      <div class="split-2">
+        <div>
+          <h3>Live cost breakdown, per truck</h3>
+          <div class="calc-bars" id="reg-bars"></div>
+        </div>
+        <div class="table-scroll">
+          <table class="calc-table">
+            <thead>
+              <tr>
+                <th>Regulation cost layer</th>
+                <th>Per truck / yr</th>
+                <th>Fleet / yr</th>
+                <th>¢ / mile</th>
+              </tr>
+            </thead>
+            <tbody id="reg-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <aside class="calc-note">
+        <p><strong>Driver and owner-operator shop-wait shock.</strong> <span id="shop-wait-copy">A company driver sitting in the shop puts roughly $409/day of mileage pay at risk. An owner-operator keeps burning about $175/day in fixed costs while the truck sits.</span></p>
+      </aside>
+    </section>
+
+    <section class="calc-section" aria-labelledby="model2-heading">
+      <p class="kicker">Model 2</p>
+      <h2 id="model2-heading">Plaintiff awards, insurance inflation, and verdict leverage</h2>
+      <p class="calc-caption">ATRI’s 2025 liability and cargo premiums averaged 10.6¢/mi, up 41% from 7.5¢/mi in 2016. Excess layers rose 34% to 45% from 2021 to 2024, and large-fleet retained losses add about 5.4¢/mi.</p>
+      <div class="calc-grid cols-4">
+        <div class="calc-field">
+          <label for="in-ins">Liability &amp; cargo premium (¢/mi)</label>
+          <input id="in-ins" form="calc-form" type="number" min="0" step="0.1" inputmode="decimal" value="10.6">
+        </div>
+        <div class="calc-field">
+          <label for="in-sir">Retained losses / SIR (¢/mi)</label>
+          <input id="in-sir" form="calc-form" type="number" min="0" step="0.1" inputmode="decimal" value="1.5">
+        </div>
+        <div class="calc-field">
+          <label for="in-verdict">Custom uninsured verdict / loss ($)</label>
+          <input id="in-verdict" form="calc-form" type="number" min="0" step="1000" inputmode="decimal" value="1000000">
+        </div>
+        <div class="calc-field">
+          <label for="in-markup">Retail supply-chain markup</label>
+          <select id="in-markup" form="calc-form">
+            <option value="1.0">1.0× direct pass-through</option>
+            <option value="1.5">1.5× moderate retail markup</option>
+            <option value="2.0">2.0× multi-stage cascade</option>
+          </select>
+        </div>
+      </div>
+
+      <h3>Live comparison, per truck</h3>
+      <div class="calc-bars" id="risk-bars"></div>
+
+      <h3>Verdict and uninsured loss revenue multiplier</h3>
+      <p class="calc-caption">Freight revenue a carrier must haul just to recover an uninsured verdict, deductible hit, or premium surge, by net profit margin. ATRI’s 2025 truckload operating margin was 0.4%.</p>
+      <div class="table-scroll">
+        <table class="calc-table">
+          <thead>
+            <tr>
+              <th>Uninsured loss / verdict</th>
+              <th>0.4% (ATRI 2025 TL)</th>
+              <th>3.0% net margin</th>
+              <th>5.0% net margin</th>
+              <th id="verdict-fleet-col">4.0% (your fleet)</th>
+            </tr>
+          </thead>
+          <tbody id="verdict-table-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="calc-section" aria-labelledby="hh-heading">
+      <p class="kicker">Household view</p>
+      <h2 id="hh-heading">U.S. household pass-through, without double-counting</h2>
+      <p class="calc-caption">Scaled across 192.52 billion U.S. combination-truck miles (FHWA VM-1) and 132.7 million U.S. households (Census ACS, as used by ILR 2026). Direct pass-through equals cents per mile times combination-truck VMT, divided by households.</p>
+      <div class="table-scroll">
+        <table class="calc-table">
+          <thead>
+            <tr>
+              <th>Cost category</th>
+              <th>Annual U.S. total</th>
+              <th>Per household / yr</th>
+              <th>How to cite cleanly</th>
+            </tr>
+          </thead>
+          <tbody id="hh-table-body"></tbody>
+        </table>
+      </div>
+      <aside class="calc-note warn">
+        <p><strong>Keep the household figures in their own lanes.</strong> The U.S. Chamber ILR / Brattle tort cost is about $4,939 per household for the whole economy. Trucking insurance, about $154 per household at the 2025 ATRI premium, sits inside that total. Do not add the trucking figures on top of $4,939, and do not pin the tort figure on truck emissions. Modeled emissions pass-through is tens of dollars per household, not thousands. CEI’s $15,859 per household is the economy-wide federal regulatory cost, not a trucking-only number.</p>
+      </aside>
+    </section>
+
+    <section class="calc-section srcs" aria-labelledby="method-heading">
+      <p class="kicker">Sources and methodology</p>
+      <h2 id="method-heading">How the math is built</h2>
+      <ul class="method-list">
+        <li><strong>Regulation cost per truck</strong> = (effective equipment hike × 1.14 financing factor ÷ useful-life miles × annual miles) + (DEF gallons × DEF price) + (repair cost × events) + (downtime days × daily lost contribution × events) + compliance admin. Cents per mile = annual cost ÷ annual miles.</li>
+        <li><strong>Financing factor.</strong> Straight-line payoff over 4 years at 7% is treated as about 14% total interest. That factor is an assumption in this model, not a published ATRI or EPA figure.</li>
+        <li><strong>EPA Dec. 18, 2026 toggle.</strong> When on, the model subtracts up to $6,000 from the entered equipment hike, floored at zero, matching EPA’s stated buyer savings of up to $6,000 per new truck.</li>
+        <li><strong>Driver shop-wait.</strong> Company-driver mileage pay at risk uses ATRI’s $0.818/mi wage × 500 miles/day ≈ $409/day, before layover pay.</li>
+        <li><strong>Owner-operator fixed burn.</strong> Truck/trailer payments of $0.404/mi plus the scenario’s insurance cents per mile, times annual miles, divided by 250 working days.</li>
+        <li><strong>Margin multiplier.</strong> Revenue needed = loss ÷ net margin. Use the fleet’s own margin, and say whether it is operating or net.</li>
+        <li><strong>Household pass-through.</strong> Direct household cost = (¢/mi ÷ 100) × 192.52 billion combination-truck miles ÷ 132.7 million households. The 1.5× and 2.0× markups are labeled scenarios, not measured retail prices.</li>
+        <li><strong>No double-counting.</strong> Trucking insurance is a subset of the economy-wide tort cost. Emissions pass-through is reported separately from tort and from CEI’s federal-regulation total.</li>
+      </ul>
+      <h3>Primary sources</h3>
+      <ol class="sources">
+        <li>ATRI, <a href="https://truckingresearch.org/wp-content/uploads/2026/09/ATRI-Operational-Costs-of-Trucking-07-2026.pdf" rel="noopener">An Analysis of the Operational Costs of Trucking: 2026 Update</a>, released Jul. 15, 2026 (2025 data). Total operating cost $2.336/mi; insurance premiums $0.106/mi; driver wages $0.818/mi; truck/trailer payments $0.404/mi; 85,991 miles/truck; 7.43 mpg.</li>
+        <li>Transport Topics, <a href="https://www.ttnews.com/articles/atri-truck-costs-2025" rel="noopener">ATRI truck costs, 2025 data</a>, Jul. 17, 2026. Truck News, <a href="https://www.trucknews.com/trucking-news/cost-to-operate-a-truck-hit-record-2-34-per-mile-in-2025-atri-says/" rel="noopener">cost to operate a truck hit $2.34 per mile</a>, Jul. 15, 2026.</li>
+        <li>EPA heavy-duty NOx final rule, <a href="https://www.govinfo.gov/content/pkg/FR-2023-01-24/pdf/2022-27957.pdf" rel="noopener">88 FR 4296</a>, Jan. 24, 2023. EPA estimated added cost per MY2027 heavy heavy-duty diesel vehicle of $4,827 to $8,304 in 2017 dollars.</li>
+        <li>EPA heavy-duty NOx revisions, Dec. 18, 2026: <a href="https://content.govdelivery.com/accounts/USEPAAO/bulletins/436e5c9" rel="noopener">EPA bulletin</a>; Transport Topics, <a href="https://www.ttnews.com/articles/epa-final-nox-rule-2027" rel="noopener">EPA final NOx rule</a> and <a href="https://www.ttnews.com/articles/epa-nox-exhaust-heater-costs" rel="noopener">exhaust-heater costs</a>; ATA, <a href="https://www.trucking.org/news-insights/ata-secures-major-regulatory-relief-truckers-new-nox-rule" rel="noopener">ATA statement</a>; The Trucker, <a href="https://www.thetrucker.com/trucking-news/equipment-tech/epa-revises-heavy-duty-truck-emissions-rule-projects-savings-of-up-to-6000-per-new-truck" rel="noopener">savings of up to $6,000 per new truck</a>.</li>
+        <li>Heavy Duty Trucking / ACT, <a href="https://www.truckinginfo.com/articles/goodbye-2027-truck-prebuy" rel="noopener">2027 truck pre-buy</a>, Jun. 17, 2025. Industry projections of 2027 Class 8 price increases up to $20,000–$25,000.</li>
+        <li>DEF dosing and prices: <a href="https://nudef.com/how-much-def-does-a-truck-use/" rel="noopener">NüDef, Oct. 5, 2026</a>; <a href="https://www.bulkdefnearme.com/def-price/" rel="noopener">BulkDEFNearMe, reviewed Dec. 21, 2026</a>.</li>
+        <li>Aftertreatment repair ranges: <a href="https://www.truckclub.com/trucking-news/semi-truck-aftertreatment-failures-explained" rel="noopener">TruckClub, Dec. 24, 2025</a>. Downtime economics: <a href="https://allegiancetrucks.com/blog/true-cost-of-truck-downtime" rel="noopener">Allegiance Trucks, Jul. 2026</a>.</li>
+        <li>ATRI insurance study, via Fleet Equipment, <a href="https://www.fleetequipmentmag.com/trucking-liability-insurance-costs-atri-report/" rel="noopener">Trucking’s Rising Insurance Costs</a>, Jun. 8, 2026 (May 2026 report). Liability premiums +18.6% from 2021 to 2024; $5M–$10M layer +34%; $10M–$15M layer +45%.</li>
+        <li>U.S. Chamber Institute for Legal Reform / Brattle Group, <a href="https://www.uschamber.com/assets/documents/ILR-Tort-Costs-in-America_4thEd.pdf" rel="noopener">Tort Costs in America, 4th edition</a>, Nov. 5, 2026. $655.6 billion in 2025, 2.12% of GDP, about $4,939 per household. Release: <a href="https://www.prnewswire.com/news-releases/new-report-tort-lawsuit-costs-hit-more-than-4-900-per-american-household-302931376.html" rel="noopener">PR Newswire, Nov. 5, 2026</a>.</li>
+        <li>Marathon Strategies nuclear verdicts, 2026 edition, via Transport Topics, <a href="https://www.ttnews.com/articles/nuclear-trucking-2025" rel="noopener">nuclear trucking verdicts in 2025</a>, Sep. 23, 2026. Trucking and automotive: 12 cases, $3.4 billion.</li>
+        <li>FHWA Highway Statistics VM-1, 2024 combination-truck VMT of 192.52 billion miles, via <a href="https://app.indexbox.io/indicators/symbol/vehicle-miles-of-travel-combination-trucks-fhwa-highway-statistics-vm-1-united-states/" rel="noopener">IndexBox</a>.</li>
+        <li>Competitive Enterprise Institute, <a href="https://cei.org/blog/ten-thousand-commandments-2026-is-out-now/" rel="noopener">Ten Thousand Commandments 2026</a>, Apr. 9, 2026. Economy-wide federal regulatory cost of $15,859 per household.</li>
+        <li>ATRI, <a href="https://truckingresearch.org/2025/12/new-atri-research-expands-insights-on-the-scale-and-causes-of-growing-truck" rel="noopener">Trucking Litigation: A Forensic Analysis</a>, Dec. 3, 2025.</li>
+      </ol>
+      <aside class="note">General information only, not legal, tax, financial, or insurance advice. Figures are modeled from the sources listed and from the inputs you enter. Check the original sources for current details. Coverage depends on actual policy terms.</aside>
+      <p><a href="../#research">Back to research</a> &middot; <a href="../research/2027-us-trucking-risk-outlook.html">2027 U.S. Trucking Risk Outlook</a> &middot; <a href="../insights/2027-whats-driving-your-trucking-insurance-bill.html">What’s driving the trucking insurance bill</a></p>
+    </section>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p><strong>Michael Havemeyer, TRS, TCS</strong> &middot; Keeping America's Trucks Rolling by Kicking Tires and Lighting Fires &middot; <a href="mailto:Mhavemeyer@protonmail.com">Mhavemeyer@protonmail.com</a> &middot; <a href="https://www.linkedin.com/in/michael-havemeyer-trs-tcs-704b8416/" rel="noopener">LinkedIn</a></p>
+    <p class="compliance">Licensed insurance agent in VT, NY, TX, PA. Coverage subject to underwriting and policy terms.</p>
+    <p class="compliance">Articles and research on this site are general information, not legal, tax, financial or insurance advice for any specific situation.</p>
+    <p class="compliance">&copy; 2026 Michael Havemeyer</p>
+  </div>
+</footer>
+<script src="calculator.js"></script>
+</body>
+</html>
